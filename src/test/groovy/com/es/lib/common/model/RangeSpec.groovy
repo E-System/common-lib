@@ -11,4 +11,10 @@ class RangeSpec extends Specification {
             it.to == null
         }
     }
+
+    def "Check empty"(){
+        expect:
+        Range.empty().empty
+        !Range.of('', '').empty
+    }
 }
