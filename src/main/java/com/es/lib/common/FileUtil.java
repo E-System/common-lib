@@ -24,10 +24,12 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.io.*;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.zip.CRC32;
 import java.util.zip.CheckedInputStream;
 
@@ -154,5 +156,23 @@ public final class FileUtil {
         }
         baos.close();
         return baos.toByteArray();
+    }
+
+    public static Pair<Path, FileName> download(String url) {
+        return download(url, null);
+    }
+
+    public static Pair<Path, FileName> download(String url, Function<String, FileName> fileNameCreator) {
+        try {
+            if (fileNameCreator == null) {
+                fileNameCreator = FileName::create;
+            }
+            URL source = new URL(url);
+            Path result = Files.createTempFile("download", "");
+            FileUtils.copyURLToFile(source, result.toFile());
+            return Pair.of(result, fileNameCreator.apply(source.getPath()));
+        } catch (IOException e) {
+            return null;
+        }
     }
 }
