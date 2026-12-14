@@ -16,6 +16,10 @@
 
 package com.es.lib.common;
 
+import com.es.lib.common.file.FileInfo;
+import com.es.lib.common.file.FileName;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -31,6 +35,7 @@ import java.util.zip.CheckedInputStream;
  * @author Zuzoev Dmitry - zuzoev.d@ext-system.com
  * @since 10.04.15
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class FileUtil {
 
     /**
@@ -38,7 +43,13 @@ public final class FileUtil {
      */
     public static final int BUFFER_SIZE = 1024;
 
-    private FileUtil() { }
+    public static String mime(String fileName) {
+        return MimeUtil.get(fileName);
+    }
+
+    public static String mime(Path file) {
+        return mime(file.toString());
+    }
 
     public static long crc32(String string) throws UnsupportedEncodingException {
         return crc32(string.getBytes(Constant.DEFAULT_ENCODING));
@@ -88,6 +99,21 @@ public final class FileUtil {
         );
         return checkedInputStream.getChecksum().getValue();
     }
+
+    public static FileInfo copy(InputStream from, Path to, boolean withCrc) throws IOException {
+        InputStream source = from;
+        if (withCrc) {
+            source = new CheckedInputStream(from, new CRC32());
+        }
+        Files.createDirectories(to.getParent());
+        long size = Files.copy(source, to);
+        long crc32 = 0;
+        if (withCrc) {
+            crc32 = ((CheckedInputStream) source).getChecksum().getValue();
+        }
+        return new FileInfo(to, FileName.create(to), size, crc32, mime(to));
+    }
+
 
     /**
      * Прочитать поток в строку
