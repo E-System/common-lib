@@ -30,4 +30,6 @@ public interface Trigger {
             this(period, null, false);
         }
     }
+
+    class Cancel implements Trigger {}
 }
