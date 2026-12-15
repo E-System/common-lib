@@ -49,4 +49,12 @@ public class Task {
             task
         );
     }
+
+    public static Task cancel(String id) {
+        return new Task(
+            id,
+            new Trigger.Cancel(),
+            null
+        );
+    }
 }
