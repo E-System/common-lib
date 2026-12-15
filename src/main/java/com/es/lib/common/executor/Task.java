@@ -14,6 +14,10 @@ public class Task {
     private final Trigger trigger;
     private final Runnable task;
 
+    private boolean isCancel() {
+        return trigger instanceof Trigger.Cancel;
+    }
+
     public static Task cron(String id, String cronExpr, ZoneId zone, Runnable task) {
         return new Task(
             id,
