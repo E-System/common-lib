@@ -14,7 +14,7 @@ public class Task {
     private final Trigger trigger;
     private final Runnable task;
 
-    private boolean isCancel() {
+    public boolean isCancel() {
         return trigger instanceof Trigger.Cancel;
     }
 
